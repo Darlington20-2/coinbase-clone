@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CryptoList from '../components/crypto/CryptoList'
-import FilterDropdown from '../components/common/FilterDropdown'
-import { cryptoData } from '../data/crypto'
+import FilterDropdown from '../components/ui/FilterDropdown'
+import { useCryptos } from '../hooks/useCrypto'
 import { currencies } from '../data/currencies'
 
 function SearchIcon() {
@@ -82,16 +82,19 @@ export default function Explore() {
 
     const normalized = query.trim().toLowerCase()
 
+    const { cryptos: assets, loading: assetsLoading, error: assetsError } = useCryptos("all")
+
     const matches = useMemo(() => {
         if (!normalized) return []
+        if (!assets?.length) return []
 
-        return cryptoData.filter(asset => (
+        return assets.filter(asset => (
             asset.name.toLowerCase().includes(normalized)
             || asset.symbol.toLowerCase().includes(normalized)
         ))
-    }, [normalized])
+    }, [normalized, assets])
 
-    const filteredAssets = normalized ? matches : cryptoData
+    const filteredAssets = normalized ? matches : assets
 
     useEffect(() => {
         let ignore = false
@@ -229,7 +232,7 @@ export default function Explore() {
                                             >
                                                 <div
                                                     className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white"
-                                                    style={{ backgroundColor: asset.color }}
+                                                    style={{ backgroundColor: asset.color || '#0f172a' }}
                                                 >
                                                     {asset.symbol.slice(0, 2)}
                                                 </div>
@@ -372,7 +375,13 @@ export default function Explore() {
                 </section>
 
                 <div className="overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
-                    <CryptoList assets={filteredAssets.slice(0, rowsPerPage)} showHeader />
+                    {assetsLoading ? (
+                        <div className="p-8 text-center text-gray-500">Loading crypto assets...</div>
+                    ) : assetsError ? (
+                        <div className="p-8 text-center text-red-500">{assetsError}</div>
+                    ) : (
+                        <CryptoList assets={filteredAssets.slice(0, rowsPerPage)} showHeader />
+                    )}
                 </div>
 
                 {/* Pagination */}

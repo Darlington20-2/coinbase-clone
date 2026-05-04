@@ -1,18 +1,25 @@
-import { useCryptos } from "../hooks/useCrypto";
+import { useCryptos } from "/src/hooks/useCrypto";
 
-interface CryptoListProps {
-  type: "tradable" | "gainers" | "new";
-}
+export default function CryptoList({ type, assets, showHeader }) {
+  const { cryptos, loading, error } = useCryptos(type ?? "all");
+  const list = assets ?? cryptos;
+  const loadingState = assets === undefined ? loading : false;
+  const errorState = assets === undefined ? error : null;
 
-export default function CryptoList({ type }: CryptoListProps) {
-  const { cryptos, loading, error } = useCryptos(type);
-
-  if (loading) return <div className="text-gray-400 py-8">Loading...</div>;
-  if (error) return <div className="text-red-400 py-8">{error}</div>;
+  if (loadingState) return <div className="text-gray-400 py-8">Loading...</div>;
+  if (errorState) return <div className="text-red-400 py-8">{errorState}</div>;
+  if (!list || list.length === 0)
+    return <div className="text-gray-400 py-8">No crypto assets available.</div>;
 
   return (
     <div className="space-y-2">
-      {cryptos.map((crypto) => (
+      {showHeader && (
+        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 rounded-t-xl">
+          <span>Asset</span>
+          <span className="text-right">Price</span>
+        </div>
+      )}
+      {list.map((crypto) => (
         <div
           key={crypto.id}
           className="flex items-center justify-between py-4 px-4 hover:bg-gray-900 rounded-lg"

@@ -1,22 +1,27 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const SignIn = () => {
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
+  const [successMessage, setSuccessMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const navigate = useNavigate();
 
   const validate = () => {
     if (!email) return "Email is required.";
     const re = /\S+@\S+\.\S+/;
     if (!re.test(email)) return "Please enter a valid email address.";
+    if (!password) return "Password is required.";
+    if (password.length < 6) return "Password must be at least 6 characters.";
     return null;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    setSuccessMessage("");
     const validationError = validate();
     if (validationError) {
       setError(validationError);
@@ -24,12 +29,37 @@ const SignIn = () => {
     }
 
     setSubmitting(true);
+    const payload = {
+      email: email.trim(),
+      password,
+    };
+
     try {
-      await new Promise((res) => setTimeout(res, 700));
-      setSuccess(true);
-      setError(null);
-    } catch {
-      setError("An unexpected error occurred. Please try again.");
+      const response = await fetch("http://localhost:5050/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data?.message || data?.error || "Login failed. Please try again.");
+        return;
+      }
+
+      const token = data?.token || data?.accessToken || data?.jwt;
+      if (!token) {
+        setError("Login succeeded but no token was returned.");
+        return;
+      }
+
+      localStorage.setItem("token", token);
+      setSuccessMessage(data?.message || "Login successful. Redirecting...");
+      setTimeout(() => navigate("/"), 800);
+    } catch (err) {
+      setError(err?.message || "Unable to login. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -62,6 +92,18 @@ const SignIn = () => {
             Sign in to Coinbase
           </h1>
 
+          {/* Demo Warning Banner */}
+          <div className="mb-6 p-4 bg-red-50 border border-red-300 rounded-lg">
+            <p className="text-sm font-semibold text-red-900 mb-1">
+              ⚠️ Demo Application Warning
+            </p>
+            <p className="text-xs text-red-800">
+              <strong>This is NOT a real service.</strong> Do not use your real email address, 
+              real passwords, or any sensitive personal information. This is a student educational project 
+              and no data is actually stored securely.
+            </p>
+          </div>
+
           {/* Form */}
           <form className="space-y-5" onSubmit={handleSubmit} noValidate>
             {/* Email field */}
@@ -86,22 +128,44 @@ const SignIn = () => {
               />
             </div>
 
+            {/* Password field */}
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-semibold text-gray-900 mb-2"
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                placeholder="Your password"
+                disabled={submitting}
+              />
+            </div>
+
             {error && (
               <div role="alert" className="text-sm text-red-600">
                 {error}
               </div>
             )}
 
-            {success && (
+            {successMessage && (
               <div className="text-sm text-green-600">
-                Signed in (demo). Replace this with a real auth redirect.
+                {successMessage}
               </div>
             )}
 
             {/* Continue button */}
             <button
               type="submit"
-              disabled={submitting || !email}
+              disabled={submitting || !email || !password}
               className="w-full py-3 px-4 rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold transition-colors duration-200"
             >
               {submitting ? "Continuing..." : "Continue"}
@@ -250,6 +314,7 @@ const SignIn = () => {
               </p>
             </div>
           </form>
+        
         </div>
       </main>
     </div>

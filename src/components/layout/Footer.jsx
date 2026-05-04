@@ -805,6 +805,20 @@ export default function Footer() {
         {/* Divider */}
         <hr className="border-t border-gray-300 my-6" />
 
+        {/* Educational Disclaimer */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+          <h3 className="font-bold text-blue-900 mb-2 text-sm">
+            📚 Educational Project Notice
+          </h3>
+          <p className="text-xs sm:text-sm text-blue-800">
+            This is a <strong>student project</strong> created for educational purposes only. 
+            It is <strong>not affiliated with, endorsed by, or connected to Coinbase Global, Inc.</strong> or any official Coinbase services. 
+            This application is a demonstration and should not be used with real personal or financial information. 
+            Do not use real passwords, credit cards, or sensitive data. For genuine cryptocurrency trading, 
+            please visit the official <a href="https://www.coinbase.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-blue-700">Coinbase website</a>.
+          </p>
+        </div>
+
         {/* Bottom bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs sm:text-sm text-gray-600">
           <div className="flex items-center gap-2 flex-wrap">

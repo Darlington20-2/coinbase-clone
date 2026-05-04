@@ -1,98 +1,9 @@
-import axios from "axios";
-import { useEffect, useState } from "react";
-
-interface Crypto {
-  id: string;
-  name: string;
-  symbol: string;
-  image: string;
-  current_price: number;
-  price_change_percentage_24h: number;
-}
-
-interface CoinGeckoMarket {
-  id: string;
-  name: string;
-  symbol: string;
-  image: string;
-  current_price: number;
-  price_change_percentage_24h: number | null;
-}
-
-interface TrendingItem {
-  item: {
-    id: string;
-    name: string;
-    symbol: string;
-    large: string;
-    price_btc: number;
-  };
-}
+import { useState } from "react";
+import { useCryptos } from "../../hooks/useCrypto";
 
 const CryptoTickerSection = () => {
   const [activeTab, setActiveTab] = useState("tradable");
-  const [cryptos, setCryptos] = useState<Crypto[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchCryptos = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        let url =
-          "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&sparkline=false&per_page=6";
-
-        if (activeTab === "gainers") {
-          url =
-            "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&sparkline=false&per_page=250&order=market_cap_desc";
-        } else if (activeTab === "new") {
-          url = "https://api.coingecko.com/api/v3/search/trending";
-        } else {
-          url =
-            "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&sparkline=false&per_page=6";
-        }
-
-        const response = await axios.get(url);
-
-        if (activeTab === "gainers") {
-          const sorted = (response.data as CoinGeckoMarket[])
-            .filter(
-              (c: CoinGeckoMarket) => c.price_change_percentage_24h != null,
-            )
-            .sort(
-              (a: CoinGeckoMarket, b: CoinGeckoMarket) =>
-                (b.price_change_percentage_24h || 0) -
-                (a.price_change_percentage_24h || 0),
-            )
-            .slice(0, 6) as Crypto[];
-          setCryptos(sorted);
-        } else if (activeTab === "new") {
-          const transformed = (response.data.coins as TrendingItem[])
-            .slice(0, 6)
-            .map((item: TrendingItem) => ({
-              id: item.item.id,
-              name: item.item.name,
-              symbol: item.item.symbol,
-              image: item.item.large,
-              current_price: item.item.price_btc,
-              price_change_percentage_24h: 0,
-            }));
-          setCryptos(transformed);
-        } else {
-          setCryptos(response.data as Crypto[]);
-        }
-      } catch (err) {
-        console.error("Error fetching cryptos:", err);
-        setError("Failed to load crypto data");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchCryptos();
-  }, [activeTab]);
+  const { cryptos, loading, error } = useCryptos(activeTab);
 
   return (
     <div className="w-full bg-gray-50 py-8 sm:py-10 md:py-12 lg:py-16">
@@ -136,7 +47,7 @@ const CryptoTickerSection = () => {
                   >
                     {tab === "tradable" && "Tradable"}
                     {tab === "gainers" && "Top gainers"}
-                    {tab === "new" && "New on Coinbase"}
+                    {tab === "new" && "New assets"}
                   </button>
                 ))}
               </div>

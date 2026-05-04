@@ -1,15 +1,70 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function SignUp() {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Handle sign up logic here
-    console.log("Sign up attempt:", { email, password });
+    setError("");
+    setSuccessMessage("");
+
+    if (!name.trim()) {
+      setError("Name is required");
+      return;
+    }
+
+    if (!email.trim()) {
+      setError("Email is required");
+      return;
+    }
+
+    if (!password) {
+      setError("Password is required");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
+    const payload = {
+      name: name.trim(),
+      email: email.trim(),
+      password,
+    };
+
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:5050/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data?.message || data?.error || "Registration failed. Please try again.");
+        return;
+      }
+
+      setSuccessMessage(data?.message || "Registration successful. Redirecting to sign in...");
+      setTimeout(() => navigate("/signin"), 800);
+    } catch (err) {
+      setError(err?.message || "Unable to register. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -35,7 +90,48 @@ export default function SignUp() {
           </h1>
         </div>
 
+        {/* Demo Warning Banner */}
+        <div className="mb-6 p-4 bg-red-50 border border-red-300 rounded-lg">
+          <p className="text-sm font-semibold text-red-900 mb-1">
+            ⚠️ Demo Application Warning
+          </p>
+          <p className="text-xs text-red-800">
+            <strong>This is NOT a real service.</strong> Do not use your real email address, 
+            real passwords, or any sensitive personal information. This is a student educational project 
+            and no data is actually stored securely.
+          </p>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+              {error}
+            </div>
+          )}
+          {successMessage && (
+            <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+              {successMessage}
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
+              Full name
+            </label>
+            <input
+              type="text"
+              id="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+              placeholder="John Doe"
+              required
+            />
+          </div>
+
           <div>
             <label
               htmlFor="email"
@@ -72,29 +168,14 @@ export default function SignUp() {
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="confirmPassword"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
-              Confirm password
-            </label>
-            <input
-              type="password"
-              id="confirmPassword"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
-              placeholder="Confirm password"
-              required
-            />
-          </div>
+          {/* Confirm password removed: backend expects only name, email, password */}
 
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition-colors mt-6"
+            disabled={loading}
+            className="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition-colors mt-6 disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            Sign up
+            {loading ? "Creating account..." : "Sign up"}
           </button>
         </form>
 
@@ -109,6 +190,7 @@ export default function SignUp() {
             </Link>
           </p>
         </div>
+      
       </div>
     </div>
   );

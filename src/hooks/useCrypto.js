@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 
-export function useCryptos(type) {
+export function useCryptos(type = "all") {
   const [cryptos, setCryptos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -9,22 +9,26 @@ export function useCryptos(type) {
   useEffect(() => {
     const fetchCryptos = async () => {
       try {
-        let url =
-          "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=6&sparkline=false";
+        setLoading(true);
+        setError(null);
 
+        let url = "http://localhost:5050/api/crypto";
         if (type === "gainers") {
-          url += "&order=gecko_desc";
+          url = "http://localhost:5050/api/crypto/gainers";
         } else if (type === "new") {
-          url += "&order=market_cap_desc&category=recently_added";
-        } else {
-          url += "&order=market_cap_desc";
+          url = "http://localhost:5050/api/crypto/new";
         }
 
         const response = await axios.get(url);
-        setCryptos(response.data);
-        setError(null);
+        const payload = response.data;
+        setCryptos(Array.isArray(payload) ? payload : payload?.data ?? []);
       } catch (err) {
-        setError("Failed to load data");
+        const message =
+          err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          err?.message ||
+          "Failed to load crypto data";
+        setError(message);
         setCryptos([]);
       } finally {
         setLoading(false);
