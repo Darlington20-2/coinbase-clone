@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { API_ENDPOINTS } from "../lib/config";
 
 export function useCryptos(type = "all") {
   const [cryptos, setCryptos] = useState([]);
@@ -12,11 +13,11 @@ export function useCryptos(type = "all") {
         setLoading(true);
         setError(null);
 
-        let url = "http://localhost:5050/api/crypto";
+        let url = API_ENDPOINTS.CRYPTO_ALL;
         if (type === "gainers") {
-          url = "http://localhost:5050/api/crypto/gainers";
+          url = API_ENDPOINTS.CRYPTO_GAINERS;
         } else if (type === "new") {
-          url = "http://localhost:5050/api/crypto/new";
+          url = API_ENDPOINTS.CRYPTO_NEW;
         }
 
         const response = await axios.get(url);

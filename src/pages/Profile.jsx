@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_ENDPOINTS } from "../lib/config";
 import NavBar from "../components/layout/NavBar";
 import Footer from "../components/layout/Footer";
 
@@ -21,7 +22,7 @@ const Profile = () => {
       setError(null);
 
       try {
-        const response = await fetch("http://localhost:5050/api/user/profile", {
+        const response = await fetch(API_ENDPOINTS.USER_PROFILE, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_ENDPOINTS } from "../lib/config";
 
 export default function SignUp() {
   const [name, setName] = useState("");
@@ -44,7 +45,7 @@ export default function SignUp() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5050/api/auth/register", {
+      const response = await fetch(API_ENDPOINTS.AUTH_REGISTER, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_ENDPOINTS } from "../lib/config";
 
 const SignIn = () => {
   const [email, setEmail] = useState("");
@@ -35,7 +36,7 @@ const SignIn = () => {
     };
 
     try {
-      const response = await fetch("http://localhost:5050/api/auth/login", {
+      const response = await fetch(API_ENDPOINTS.AUTH_LOGIN, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
